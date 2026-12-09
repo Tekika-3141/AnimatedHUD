@@ -24,7 +24,7 @@ import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 /**
- * 設定画面。タブは3つ(HUD / 背景 / プロファイル)で、1タブは基本1画面に収まる。
+ * 設定画面。タブは4つ(HUD / 背景 / プロファイル / 入出力)で、1タブは基本1画面に収まる。
  * 設定は「1行=1〜2個のボタン」の2列配置。収まらない画面(小さい窓・大きいGUI倍率・割り当て一覧)は
  * 行単位でスクロールする(ホイール or 右の▲▼)。変更は即時反映。
  */
@@ -160,7 +160,6 @@ public final class ConfigScreen extends Screen {
     }
 
     // ホイール。シグネチャが版で違うとこのメソッドは呼ばれないだけ(▲▼ボタンは常に使える)。
-    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (maxScroll == 0 || scrollY == 0) return false;
         scrollBy(scrollY > 0 ? -1 : 1);
@@ -271,9 +270,9 @@ public final class ConfigScreen extends Screen {
             })));
             if (!c.customBg.isEmpty()) { // 画像の位置と拡大率(1行にまとめて小さく。真ん中を押すと初期値に戻る)
                 r.add(line(
-                    bgStep("custom.bgx", () -> c.customBgX, 4, -200, 200, 0, true, v -> c.customBgX = v),
-                    bgStep("custom.bgy", () -> c.customBgY, 2, -40, 40, 0, true, v -> c.customBgY = v),
-                    bgStep("custom.bgscale", () -> c.customBgScale, 10, 20, 400, 100, true, v -> c.customBgScale = v)));
+                    bgStep(c, "custom.bgx", () -> c.customBgX, 4, -200, 200, 0, true, v -> c.customBgX = v),
+                    bgStep(c, "custom.bgy", () -> c.customBgY, 2, -40, 40, 0, true, v -> c.customBgY = v),
+                    bgStep(c, "custom.bgscale", () -> c.customBgScale, 10, 20, 400, 100, true, v -> c.customBgScale = v)));
             }
         }
         Theme curTheme = Themes.byId(c.theme);
@@ -298,9 +297,9 @@ public final class ConfigScreen extends Screen {
                 () -> c.foodDrainFromLeft = !c.foodDrainFromLeft),
             toggle("hud.lowhealth", () -> T.c("hud.lowhealth", T.onoff(c.lowHealthWarning)), () -> c.lowHealthWarning = !c.lowHealthWarning)));
         r.add(line( // HUD全体の位置とサイズ(1行にまとめて小さく。真ん中を押すと初期値)
-            bgStep("hud.posx", () -> c.hudOffsetX, 4, -300, 300, 0, false, v -> c.hudOffsetX = v),
-            bgStep("hud.posy", () -> c.hudOffsetY, 2, -200, 200, 0, false, v -> c.hudOffsetY = v),
-            bgStep("hud.size", () -> c.hudScale, 10, 50, 200, 100, false, v -> c.hudScale = v)));
+            bgStep(c, "hud.posx", () -> c.hudOffsetX, 4, -300, 300, 0, false, v -> c.hudOffsetX = v),
+            bgStep(c, "hud.posy", () -> c.hudOffsetY, 2, -200, 200, 0, false, v -> c.hudOffsetY = v),
+            bgStep(c, "hud.size", () -> c.hudScale, 10, 50, 200, 100, false, v -> c.hudScale = v)));
         r.add(header(T.c("sec.icons")));
         r.add(line(
             iconCycle("icon.health", () -> c.healthIcon, v -> c.healthIcon = v),
@@ -345,7 +344,7 @@ public final class ConfigScreen extends Screen {
     }
 
     /** 数値1つ分(HUD背景画像の位置・拡大率、HUD全体の位置・サイズ)。< > で一定幅ずつ、真ん中を押すと初期値。rebake=trueなら、変えるたびにHUDの絵を作り直す。 */
-    private Cell bgStep(String key, IntSupplier get, int step, int min, int max, int reset, boolean rebake, IntConsumer set) {
+    private Cell bgStep(HudConfig c, String key, IntSupplier get, int step, int min, int max, int reset, boolean rebake, IntConsumer set) {
         return cycle(key, () -> T.c(key, get.getAsInt()), d -> {
             set.accept(Math.max(min, Math.min(max, get.getAsInt() + d * step)));
             if (rebake) SkinManager.rebuildHud();
@@ -429,9 +428,20 @@ public final class ConfigScreen extends Screen {
             toggle("bg.slotframes", () -> T.c("bg.slotframes", T.onoff(p().drawSlotFrames)), () -> p().drawSlotFrames = !p().drawSlotFrames),
             slider("bg.slotframealpha", T.c("bg.slotframealpha"), 0, 100, () -> p().slotFrameAlphaPercent, "%", v -> p().slotFrameAlphaPercent = v)));
         r.add(line(
-            button("io.openimages", () -> T.c("io.openimages"), () -> McCompat.openFolder(HudConfig.imagesDir())),
+            button("io.openimages", () -> T.c("io.openimages"), this::openImagesFolder),
             button("io.reload", () -> T.c("io.reload"), () -> { SkinManager.rebuildAll(); setStatus(T.c("io.reloaded")); })));
         return r;
+    }
+
+    private void openImagesFolder() {
+        var dir = HudConfig.imagesDir();
+        try {
+            McCompat.openFolder(dir);
+            setStatus(T.c("io.openimages.opened"));
+        } catch (java.io.IOException e) {
+            AnimatedHudClient.LOGGER.warn("cannot open folder {}", dir, e);
+            setStatus(T.c("io.openimages.failed"));
+        }
     }
 
     // ================= プロファイルタブ(全体設定・管理・コンテナ別割り当て) =================

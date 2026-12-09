@@ -60,6 +60,8 @@
   "animatedhud.assign.entry": "%s: %s",
   "animatedhud.assign.default": "(default: %s)",
   "animatedhud.io.openimages": "Open image folder",
+  "animatedhud.io.openimages.opened": "Opened image folder",
+  "animatedhud.io.openimages.failed": "Could not open image folder",
   "animatedhud.io.reload": "Reload images",
   "animatedhud.io.reloaded": "Images reloaded",
   "animatedhud.sec.reset": "Reset",

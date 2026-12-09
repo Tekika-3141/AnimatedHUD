@@ -60,6 +60,8 @@
   "animatedhud.assign.entry": "%s: %s",
   "animatedhud.assign.default": "(既定: %s)",
   "animatedhud.io.openimages": "画像フォルダを開く",
+  "animatedhud.io.openimages.opened": "画像フォルダを開きました",
+  "animatedhud.io.openimages.failed": "画像フォルダを開けませんでした",
   "animatedhud.io.reload": "画像を再読込",
   "animatedhud.io.reloaded": "画像を再読込しました",
   "animatedhud.sec.reset": "初期化",
