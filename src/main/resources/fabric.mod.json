@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "animatedhud",
+	"version": "${version}",
+	"name": "Animated HUD",
+	"description": "Custom inventory backgrounds (PNG/JPG/GIF) and a themed HUD.",
+	"authors": ["Tekika"],
+	"license": "MIT",
+	"icon": "assets/animatedhud/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.tekika.animatedhud.AnimatedHudClient"],
+		"modmenu": ["com.tekika.animatedhud.ModMenuIntegration"]
+	},
+	"mixins": [
+		{ "config": "animatedhud.client.mixins.json", "environment": "client" }
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}
